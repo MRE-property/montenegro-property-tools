@@ -34,12 +34,3 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:1.0
-
-      - name: Update Docker Hub repository description
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.IMAGE }}
-          short-description: "Free offline Montenegro real-estate calculators (buying cost + rental yield) by montenegroestates.com"
-          readme-filepath: ./README.md
