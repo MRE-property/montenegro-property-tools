@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montenegro Property Tools — Buying-Cost &amp; Rental-Yield Calculators</title>
+<meta name="description" content="Free, offline calculators for buying property in Montenegro: total cost of buying (transfer tax + notary + fees) and rental yield / ROI for short-let and long-term investors. By Montenegro Estates.">
+<link rel="canonical" href="https://montenegroestates.com/">
+<style>
+  :root{--brand:#0e4d64;--brand-d:#0a3b4e;--green:#1f9d57;--green-d:#188047;--ink:#1d2b30;--muted:#5a6b72}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f3f7f9;color:var(--ink);line-height:1.55}
+  a{color:var(--brand)}
+  .topbar{background:var(--brand);color:#fff;padding:14px 20px;text-align:center}
+  .topbar a{color:#fff;text-decoration:none;font-weight:700;font-size:1.05em;letter-spacing:.01em}
+  .topbar small{display:block;opacity:.85;font-weight:400;font-size:.78em;margin-top:2px}
+  .intro{max-width:760px;margin:26px auto 6px;padding:0 18px;text-align:center}
+  .intro h1{color:var(--brand);font-size:1.5em;margin:0 0 8px}
+  .intro p{color:var(--muted);margin:0 auto;max-width:620px}
+  .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px auto 0}
+  .tab{padding:10px 20px;border:1px solid #cfdade;border-radius:30px;background:#fff;color:var(--brand);font-weight:700;cursor:pointer;font-size:.95em}
+  .tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .panel[hidden]{display:none}
+  footer{max-width:760px;margin:30px auto;padding:18px;text-align:center;color:var(--muted);font-size:.86em}
+  footer a{color:var(--brand);font-weight:600}
+
+  /* --- shared calculator styles (mcc/mrc) --- */
+  .mcc-wrap,.mrc-wrap{max-width:760px;margin:1.4em auto;padding:26px 24px;background:#fff;border:1px solid #e6edf0;border-radius:14px;box-shadow:0 10px 34px rgba(14,77,100,.10);font-size:16px}
+  .mcc-head,.mrc-head{text-align:center;margin-bottom:16px}
+  .mcc-title,.mrc-title{font-size:1.4em;margin:0 0 6px;color:var(--brand)}
+  .mcc-sub,.mrc-sub{margin:0;color:var(--muted);font-size:.95em}
+  .mcc-modes,.mrc-modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .mcc-mode,.mrc-mode{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid #cfdade;border-radius:30px;font-size:.9em;font-weight:600;color:#33444b;cursor:pointer;background:#fbfdfe}
+  .mcc-mode input,.mrc-mode input{accent-color:var(--green)}
+  .mcc-grid,.mrc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.mcc-grid,.mrc-grid{grid-template-columns:1fr}}
+  .mcc-field,.mrc-field{display:flex;flex-direction:column;font-size:.9em;color:#33444b;font-weight:600}
+  .mcc-field span,.mrc-field span{margin-bottom:5px}
+  .mcc-field input,.mrc-field input{padding:11px 12px;border:1px solid #cfdade;border-radius:9px;font-size:1rem;background:#fbfdfe;color:var(--ink);font-weight:500}
+  .mcc-field input:focus,.mrc-field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,157,87,.15)}
+  .mcc-hint{font-weight:500;color:#859399;margin-top:4px;font-size:.82em}
+  .mcc-btn,.mrc-btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;transition:background .15s}
+  .mcc-btn:hover,.mrc-btn:hover{background:var(--brand-d)}
+  .mcc-result,.mrc-result{margin-top:20px;padding:20px;background:#eef7f1;border:1px solid #cde9d8;border-radius:12px}
+  .mcc-lines,.mrc-lines{list-style:none;margin:0 0 14px;padding:0}
+  .mcc-lines li,.mrc-lines li{display:flex;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid #d9ece1;font-size:.96em;color:#3c4b51}
+  .mcc-lines li strong,.mrc-lines li strong{color:var(--brand)}
+  .mcc-sub-total{font-weight:700}
+  .mcc-sub-total strong{color:#1f7d49 !important}
+  .mcc-grand{text-align:center;background:#fff;border:1px solid #cde9d8;border-radius:10px;padding:16px;margin-bottom:8px}
+  .mcc-grand-k{text-transform:uppercase;letter-spacing:.05em;font-size:.76em;color:#1f7d49;font-weight:700}
+  .mcc-grand-v{font-size:2em;font-weight:800;color:var(--brand);line-height:1.1;margin:2px 0}
+  .mcc-grand-pct{font-size:.9em;color:var(--muted)}
+  .mcc-disclaimer,.mrc-disclaimer{font-size:.82em;color:#6a797f;margin:12px 0 16px;line-height:1.5}
+  .mcc-cta,.mrc-cta{display:inline-block;padding:13px 26px;background:var(--green);color:#fff !important;text-decoration:none;border-radius:10px;font-weight:700;font-size:1.02rem;transition:background .15s}
+  .mcc-cta:hover,.mrc-cta:hover{background:var(--green-d)}
+  .mcc-error,.mrc-error{color:#c0392b;text-align:center;margin-top:12px;font-weight:600}
+  .mrc-cards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .mrc-card{flex:1;min-width:140px;text-align:center;background:#fff;border:1px solid #cde9d8;border-radius:10px;padding:14px}
+  .mrc-k{text-transform:uppercase;letter-spacing:.05em;font-size:.74em;color:#1f7d49;font-weight:700}
+  .mrc-v{font-size:1.9em;font-weight:800;color:var(--brand);line-height:1.1;margin-top:3px}
+  .mrc-short,.mrc-long{display:contents}
+  .mrc-short[hidden],.mrc-long[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="https://montenegroestates.com/" target="_blank" rel="noopener">Montenegro Estates</a>
+  <small>by Absolute Estate EU · montenegroestates.com</small>
+</div>
+
+<div class="intro">
+  <h1>Montenegro Property Tools</h1>
+  <p>Two free, offline calculators for anyone buying or investing in Montenegro real estate. No tracking, no server &mdash; everything runs in your browser. Built by <a href="https://montenegroestates.com/" target="_blank" rel="noopener">Montenegro Estates</a>.</p>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-panel="cost">Buying-Cost Calculator</button>
+  <button class="tab" role="tab" aria-selected="false" data-panel="yield">Rental-Yield Calculator</button>
+</div>
+
+<!-- ============ BUYING COST ============ -->
+<section class="panel" id="panel-cost" role="tabpanel">
+<div class="mcc-wrap">
+  <div class="mcc-head">
+    <h2 class="mcc-title">Montenegro Buying-Cost Calculator</h2>
+    <p class="mcc-sub">See the full cost of buying a property &mdash; transfer tax, notary and legal fees &mdash; on top of the purchase price. Figures follow Montenegro's official 2026 tax bands and notary tariff.</p>
+  </div>
+  <div class="mcc-modes">
+    <label class="mcc-mode"><input type="radio" name="mcc-mode" value="resale" checked> Resale property</label>
+    <label class="mcc-mode"><input type="radio" name="mcc-mode" value="new"> New build (from developer)</label>
+  </div>
+  <div class="mcc-grid">
+    <label class="mcc-field">
+      <span>Property price (&euro;)</span>
+      <input id="mcc-price" type="number" min="20000" step="1000" value="250000" inputmode="numeric">
+    </label>
+    <label class="mcc-field">
+      <span>Legal &amp; other fees (&euro;)</span>
+      <input id="mcc-other" type="number" min="0" step="50" value="1800" inputmode="numeric">
+      <small class="mcc-hint">Lawyer, translation, cadastre, bank transfer. Typical &euro;1,700&ndash;&euro;3,000.</small>
+    </label>
+  </div>
+  <button type="button" id="mcc-go" class="mcc-btn">Calculate total cost</button>
+  <div id="mcc-result" class="mcc-result" hidden>
+    <ul class="mcc-lines">
+      <li><span>Property price</span><strong id="mcc-r-price"></strong></li>
+      <li><span id="mcc-tt-label">Transfer tax</span><strong id="mcc-r-tt"></strong></li>
+      <li><span>Notary fees (incl. 21% VAT)</span><strong id="mcc-r-notary"></strong></li>
+      <li><span>Legal &amp; other fees</span><strong id="mcc-r-other"></strong></li>
+      <li class="mcc-sub-total"><span>Total added costs</span><strong id="mcc-r-add"></strong></li>
+    </ul>
+    <div class="mcc-grand">
+      <div class="mcc-grand-k">Total to budget</div>
+      <div class="mcc-grand-v" id="mcc-r-total"></div>
+      <div class="mcc-grand-pct" id="mcc-r-pct"></div>
+    </div>
+    <p class="mcc-disclaimer" id="mcc-newnote" hidden>New builds include 21% VAT in the advertised price &mdash; there is <strong>no transfer tax</strong>.</p>
+    <p class="mcc-disclaimer">Indicative estimate based on Montenegro's official transfer-tax bands and notary tariff. Excludes optional property inspection, annual tax and financing. For an exact figure on a specific property, ask our team.</p>
+    <a href="https://montenegroestates.com/contact/" class="mcc-cta" target="_blank" rel="noopener">Get a precise cost breakdown &rarr;</a>
+  </div>
+  <p id="mcc-error" class="mcc-error" hidden>Please enter a valid property price.</p>
+</div>
+</section>
+
+<!-- ============ RENTAL YIELD ============ -->
+<section class="panel" id="panel-yield" role="tabpanel" hidden>
+<div class="mrc-wrap">
+  <div class="mrc-head">
+    <h2 class="mrc-title">Montenegro Rental Yield Calculator</h2>
+    <p class="mrc-sub">Estimate the rental income, yield and payback period on a Montenegro property. Defaults reflect typical coastal short-let figures &mdash; adjust them to your own numbers.</p>
+  </div>
+  <div class="mrc-modes">
+    <label class="mrc-mode"><input type="radio" name="mrc-mode" value="short" checked> Short-let (Airbnb / holiday)</label>
+    <label class="mrc-mode"><input type="radio" name="mrc-mode" value="long"> Long-term rental</label>
+  </div>
+  <div class="mrc-grid">
+    <label class="mrc-field">
+      <span>Property price (&euro;)</span>
+      <input id="mrc-price" type="number" min="10000" step="1000" value="250000" inputmode="numeric">
+    </label>
+    <div class="mrc-short">
+      <label class="mrc-field">
+        <span>Average nightly rate (&euro;)</span>
+        <input id="mrc-nightly" type="number" min="5" step="1" value="90" inputmode="numeric">
+      </label>
+      <label class="mrc-field">
+        <span>Occupancy (% of year)</span>
+        <input id="mrc-occ" type="number" min="1" max="100" step="1" value="55" inputmode="numeric">
+      </label>
+    </div>
+    <div class="mrc-long" hidden>
+      <label class="mrc-field">
+        <span>Monthly rent (&euro;)</span>
+        <input id="mrc-monthly" type="number" min="50" step="10" value="800" inputmode="numeric">
+      </label>
+    </div>
+    <label class="mrc-field">
+      <span>Running costs (% of income)</span>
+      <input id="mrc-costs" type="number" min="0" max="90" step="1" value="30" inputmode="numeric">
+    </label>
+  </div>
+  <button type="button" id="mrc-go" class="mrc-btn">Calculate yield</button>
+  <div id="mrc-result" class="mrc-result" hidden>
+    <div class="mrc-cards">
+      <div class="mrc-card"><div class="mrc-k">Net yield</div><div class="mrc-v" id="mrc-netyield"></div></div>
+      <div class="mrc-card"><div class="mrc-k">Gross yield</div><div class="mrc-v" id="mrc-grossyield"></div></div>
+    </div>
+    <ul class="mrc-lines">
+      <li><span>Annual gross income</span><strong id="mrc-gross"></strong></li>
+      <li><span>Annual net income (after costs)</span><strong id="mrc-net"></strong></li>
+      <li><span>Approx. payback period</span><strong id="mrc-payback"></strong></li>
+    </ul>
+    <p class="mrc-disclaimer">Indicative figures only &mdash; actual returns depend on location, season, management and occupancy. They exclude purchase costs, financing and income tax. For a property-specific projection and high-yield listings, talk to our local team.</p>
+    <a href="https://montenegroestates.com/contact/" class="mrc-cta" target="_blank" rel="noopener">Get investment advice from our agents &rarr;</a>
+  </div>
+  <p id="mrc-error" class="mrc-error" hidden>Please fill in a price and the income fields.</p>
+</div>
+</section>
+
+<footer>
+  Open-source property calculators by <a href="https://montenegroestates.com/" target="_blank" rel="noopener">Montenegro Estates</a> &mdash;
+  buy, sell and rent real estate in Budva, Tivat, Kotor, Bar and across the Montenegrin coast.
+  <br>Browse listings &amp; guides at <a href="https://montenegroestates.com/" target="_blank" rel="noopener">montenegroestates.com</a>.
+</footer>
+
+<script>
+/* tab switcher */
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){x.setAttribute('aria-selected','false');});
+      t.setAttribute('aria-selected','true');
+      document.getElementById('panel-cost').hidden=(t.dataset.panel!=='cost');
+      document.getElementById('panel-yield').hidden=(t.dataset.panel!=='yield');
+    });
+  });
+})();
+
+/* buying-cost calculator */
+(function(){
+  var go=document.getElementById('mcc-go'); if(!go) return;
+  var wrap=go.closest('.mcc-wrap');
+  function fmt(n){ return '€'+Math.round(n).toLocaleString('en-US'); }
+  function mode(){ var r=wrap.querySelector('input[name="mcc-mode"]:checked'); return r?r.value:'resale'; }
+  function transferTax(price,isNew){
+    if(isNew) return 0;
+    if(price<=150000) return price*0.03;
+    if(price<=500000) return 4500+(price-150000)*0.05;
+    return 22000+(price-500000)*0.06;
+  }
+  function notary(price){
+    var base=350;
+    if(price>120000) base+=(price-120000)/15000*10;
+    if(base>5000) base=5000;
+    return base*1.21;
+  }
+  go.addEventListener('click', function(){
+    var price=parseFloat(document.getElementById('mcc-price').value);
+    var other=parseFloat(document.getElementById('mcc-other').value); if(isNaN(other)) other=0;
+    var res=document.getElementById('mcc-result'); var err=document.getElementById('mcc-error');
+    if(!price||price<20000){ res.hidden=true; err.hidden=false; return; }
+    err.hidden=true;
+    var isNew=(mode()==='new');
+    var tt=transferTax(price,isNew), nt=notary(price);
+    var add=tt+nt+other, total=price+add, pct=add/price*100;
+    document.getElementById('mcc-r-price').textContent=fmt(price);
+    document.getElementById('mcc-tt-label').textContent=isNew?'Transfer tax (new build — VAT included)':'Transfer tax (progressive)';
+    document.getElementById('mcc-r-tt').textContent=isNew?'€0':fmt(tt);
+    document.getElementById('mcc-r-notary').textContent=fmt(nt);
+    document.getElementById('mcc-r-other').textContent=fmt(other);
+    document.getElementById('mcc-r-add').textContent=fmt(add);
+    document.getElementById('mcc-r-total').textContent=fmt(total);
+    document.getElementById('mcc-r-pct').textContent='Added costs = '+pct.toFixed(1)+'% above the purchase price';
+    document.getElementById('mcc-newnote').hidden=!isNew;
+    res.hidden=false;
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+})();
+
+/* rental-yield calculator */
+(function(){
+  var go=document.getElementById('mrc-go'); if(!go) return;
+  var wrap=go.closest('.mrc-wrap');
+  function val(id){ return parseFloat((document.getElementById(id)||{}).value); }
+  function fmt(n){ return '€'+Math.round(n).toLocaleString('en-US'); }
+  function mode(){ var r=wrap.querySelector('input[name="mrc-mode"]:checked'); return r?r.value:'short'; }
+  function syncMode(){
+    var m=mode();
+    wrap.querySelector('.mrc-short').hidden=(m!=='short');
+    wrap.querySelector('.mrc-long').hidden=(m!=='long');
+  }
+  wrap.querySelectorAll('input[name="mrc-mode"]').forEach(function(r){ r.addEventListener('change',syncMode); });
+  syncMode();
+  go.addEventListener('click', function(){
+    var price=val('mrc-price'); var costPct=val('mrc-costs'); if(isNaN(costPct)) costPct=0;
+    var res=document.getElementById('mrc-result'); var err=document.getElementById('mrc-error');
+    var gross;
+    if(mode()==='short'){
+      var nightly=val('mrc-nightly'); var occ=val('mrc-occ');
+      if(!price||!nightly||!occ){ res.hidden=true; err.hidden=false; return; }
+      gross=nightly*365*(occ/100);
+    } else {
+      var monthly=val('mrc-monthly');
+      if(!price||!monthly){ res.hidden=true; err.hidden=false; return; }
+      gross=monthly*12;
+    }
+    if(!price||price<1000){ res.hidden=true; err.hidden=false; return; }
+    err.hidden=true;
+    var net=gross*(1-costPct/100);
+    var grossY=gross/price*100, netY=net/price*100;
+    var payback=net>0?price/net:0;
+    document.getElementById('mrc-netyield').textContent=netY.toFixed(1)+'%';
+    document.getElementById('mrc-grossyield').textContent=grossY.toFixed(1)+'%';
+    document.getElementById('mrc-gross').textContent=fmt(gross);
+    document.getElementById('mrc-net').textContent=fmt(net);
+    document.getElementById('mrc-payback').textContent=payback>0?(payback.toFixed(0)+' years'):'—';
+    res.hidden=false;
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+})();
+</script>
+</body>
+</html>
